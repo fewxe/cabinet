@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, expect, it } from "vitest";
 
-import { RequireAuth } from "@app/guards";
+import { RequireAuth, ShellGate } from "@app/guards";
 import { readStashedBotLinkToken } from "@features/auth/bot-signin-token";
 import { clearAccessToken, setAccessToken } from "@shared/api/tokens";
 
@@ -30,6 +30,31 @@ it("sends a user whose session just ended to /login with the page they were on",
 
   expect(router.state.location.pathname).toBe("/login");
   expect(router.state.location.search).toBe(`?next=${encodeURIComponent("/profile/payments?page=2")}`);
+  act(() => root.unmount());
+});
+
+it("shows the landing to a guest on / and sends them to sign in from the rest of the shell", async () => {
+  const router = createMemoryRouter(
+    [
+      {
+        element: <ShellGate guest={<div>landing</div>} />,
+        children: [
+          { index: true, element: <div>dashboard</div> },
+          { path: "purchase", element: <div>purchase</div> },
+        ],
+      },
+      { path: "/login", element: <div>login</div> },
+    ],
+    { initialEntries: ["/"] },
+  );
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  await act(async () => root.render(<RouterProvider router={router} />));
+  expect(container.textContent).toBe("landing");
+
+  await act(async () => router.navigate("/purchase"));
+  expect(router.state.location.pathname).toBe("/login");
+  expect(router.state.location.search).toBe(`?next=${encodeURIComponent("/purchase")}`);
   act(() => root.unmount());
 });
 

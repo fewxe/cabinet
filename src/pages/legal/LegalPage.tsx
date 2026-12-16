@@ -12,7 +12,7 @@ import { Skeleton } from "@shared/ui/Skeleton";
 import { PageHeader } from "@widgets/page-header/PageHeader";
 
 /** The published documents. Signed in, a page of the shell (its nav, back home); a guest gets it on its own, back to
- *  sign-in both in the title row and in the bottom nav's place. */
+ *  the landing page both in the title row and in the bottom nav's place. */
 export function LegalPage() {
   const { t } = useTranslation();
   const authed = useIsAuthenticated();
@@ -23,7 +23,7 @@ export function LegalPage() {
 
   const content = (
     <>
-      <PageHeader title={t("help.documents")} backTo={authed ? "/" : "/login"} />
+      <PageHeader title={t("help.documents")} backTo="/" />
       {documents.isPending && <Skeleton round className="h-64" />}
       {documents.isError && !documents.data && <ErrorCard round error={documents.error} onRetry={() => void documents.refetch()} />}
       {documents.isSuccess && !shown.length && <PageEmpty icon={FileText} text={t("legal.empty")} />}
@@ -45,7 +45,7 @@ export function LegalPage() {
       </main>
       <div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-2xl px-4 pb-[max(var(--safe-bottom),16px)]">
         <Link
-          to="/login"
+          to="/"
           replace
           className="flex h-16 w-full items-center justify-center gap-1.5 rounded-full border border-glass-border bg-surface/50 text-sm font-medium text-foreground shadow-2xl backdrop-blur-[28px] backdrop-saturate-150 transition-colors hover:bg-surface/70"
         >

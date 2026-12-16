@@ -32,6 +32,14 @@ export function ShellIfSignedIn() {
   return useIsAuthenticated() ? <AppShell /> : <Outlet />;
 }
 
+// "/" is the public landing for guests and the dashboard for a signed-in user; the rest of the shell needs a session
+export function ShellGate({ guest }: { guest: ReactNode }) {
+  const authed = useIsAuthenticated();
+  const { pathname } = useLocation();
+  if (!authed && pathname === "/") return <>{guest}</>;
+  return <RequireAuth><AppShell /></RequireAuth>;
+}
+
 export function Root() {
   return (
     <Suspense fallback={<Spinner size="page" />}>

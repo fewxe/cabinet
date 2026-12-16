@@ -794,6 +794,84 @@
       "RECURRING_TERMS": "the Auto-renewal terms"
     }
   },
+  "landing": {
+    "language": "Language",
+    "login": "Sign in",
+    "nav": {
+      "features": "Features",
+      "plans": "Plans",
+      "how": "How it works"
+    },
+    "hero": {
+      "eyebrow": "Your subscription cabinet",
+      "title": "Everything for your subscription in one place",
+      "subtitle": "Compare plans, connect devices and manage your subscription online — in the browser or right in Telegram.",
+      "primary": "Sign in to cabinet",
+      "secondary": "View plans",
+      "points": {
+        "first": "No app to install",
+        "second": "Up-to-date prices",
+        "third": "Works on any device"
+      }
+    },
+    "features": {
+      "title": "Everything you need at hand",
+      "subtitle": "A simple cabinet for your subscription: connect, pay and stay in control.",
+      "items": {
+        "speed": {
+          "title": "Fast setup",
+          "text": "Get a link or QR code and connect your device in a couple of minutes."
+        },
+        "devices": {
+          "title": "Any devices",
+          "text": "Phones, computers and TVs — manage all your connections from one cabinet."
+        },
+        "prices": {
+          "title": "Transparent prices",
+          "text": "All plans and periods are shown upfront, with no hidden fees."
+        },
+        "payment": {
+          "title": "Easy payment",
+          "text": "Pay with familiar methods and keep track of your payment history."
+        }
+      }
+    },
+    "plans": {
+      "eyebrow": "Plans",
+      "title": "Choose your plan",
+      "subtitle": "Limits, periods and prices for every plan are right here. Sign in to purchase.",
+      "choose": "Choose plan",
+      "noPrice": "Price is unavailable for now",
+      "empty": "Plans will appear here soon",
+      "showAll": "Show all plans ({{count}})",
+      "showLess": "Show less",
+      "note": "The final price is calculated at checkout for the chosen period."
+    },
+    "steps": {
+      "title": "How it works",
+      "subtitle": "From sign-in to a connected device in three simple steps.",
+      "signIn": {
+        "title": "Sign in",
+        "text": "Use Telegram, email or another convenient sign-in method."
+      },
+      "choose": {
+        "title": "Choose a plan",
+        "text": "Compare prices, periods and limits, then pay online."
+      },
+      "connect": {
+        "title": "Connect your device",
+        "text": "Follow the simple guide — your link and QR code are already in the cabinet."
+      }
+    },
+    "cta": {
+      "title": "Ready to get started?",
+      "subtitle": "Sign in to your cabinet to choose a plan and connect your devices.",
+      "button": "Sign in to cabinet"
+    },
+    "footer": {
+      "documents": "Documents"
+    }
+  },
   "units": {
     "gb": "GB",
     "mb": "MB"

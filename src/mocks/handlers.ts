@@ -247,6 +247,79 @@ const plan = (id: number, name: string, traffic: number, device_limit: number) =
   discount_ends_at: PROMO[id] ? daysFromNow(5) : null,
 });
 const catalog = [plan(1, "Базовый", 50, 2), plan(2, "Премиум", 100, 3), plan(3, "Безлимит", 0, 5)];
+
+// demo-only public catalog with enough plans to preview the landing's "show all" flow
+const PUBLIC_PLAN_TEMPLATES: {
+  name: string;
+  description: string;
+  badge: "POPULAR" | "BEST_VALUE" | null;
+  traffic: number;
+  devices: number;
+  price: number;
+  discount?: number;
+  icon: string;
+}[] = [
+  { name: "Старт", description: "Для лёгких задач: мессенджеры, почта и соцсети", badge: null, traffic: 10, devices: 1, price: 99, icon: "🌱" },
+  { name: "Базовый", description: "Для одного телефона и ноутбука: соцсети, почта, музыка", badge: null, traffic: 50, devices: 2, price: 149, icon: "📱" },
+  { name: "Премиум", description: "Для всей семьи: видео в 4K, игры и звонки без задержек", badge: "POPULAR", traffic: 100, devices: 3, price: 299, discount: 20, icon: "🚀" },
+  { name: "Безлимит", description: "Без ограничений по трафику для максимальной свободы", badge: "BEST_VALUE", traffic: 0, devices: 5, price: 499, icon: "♾️" },
+  { name: "Семейный", description: "Общий трафик и до шести устройств для всей семьи", badge: null, traffic: 200, devices: 6, price: 599, icon: "👨‍👩‍👧‍👦" },
+  { name: "Ночной", description: "Выгодный тариф для поздних фильмов и загрузок", badge: null, traffic: 30, devices: 2, price: 119, discount: 15, icon: "🌙" },
+  { name: "Студенческий", description: "Учёба, лекции и research без лишних расходов", badge: null, traffic: 40, devices: 2, price: 129, icon: "🎓" },
+  { name: "Геймер", description: "Низкий пинг и запас трафика для онлайн-игр", badge: null, traffic: 150, devices: 4, price: 379, icon: "🎮" },
+  { name: "Кино и сериалы", description: "Смотрите любимые шоу в высоком качестве без буферизации", badge: null, traffic: 300, devices: 3, price: 449, icon: "🎬" },
+  { name: "Путешественник", description: "Стабильный доступ к сервисам в любой точке мира", badge: null, traffic: 25, devices: 3, price: 199, icon: "✈️" },
+  { name: "Работа из дома", description: "Видеозвонки, облака и рабочие сервисы без сбоев", badge: null, traffic: 80, devices: 4, price: 279, icon: "💼" },
+  { name: "Турбо", description: "Максимальная скорость для больших загрузок и стримов", badge: "POPULAR", traffic: 250, devices: 8, price: 699, discount: 10, icon: "⚡" },
+  { name: "Максимум", description: "Щедрый лимит и десять устройств для активных пользователей", badge: null, traffic: 500, devices: 10, price: 899, icon: "🔝" },
+  { name: "Лайт", description: "Минимальный тариф для редкого использования", badge: null, traffic: 20, devices: 1, price: 89, icon: "🪶" },
+  { name: "Компания", description: "Для небольшой команды: много трафика и устройств", badge: null, traffic: 400, devices: 12, price: 799, icon: "🤝" },
+  { name: "Стример", description: "Надёжный канал для трансляций и зрителей", badge: null, traffic: 350, devices: 4, price: 549, icon: "🎥" },
+  { name: "Мини", description: "Самый доступный вариант для знакомства с сервисом", badge: null, traffic: 5, devices: 1, price: 59, icon: "🐣" },
+  { name: "Оптимальный", description: "Лучший баланс цены, трафика и количества устройств", badge: "BEST_VALUE", traffic: 120, devices: 4, price: 349, icon: "⚖️" },
+  { name: "Годовой безлимит", description: "Год без забот о трафике по специальной цене", badge: null, traffic: 0, devices: 6, price: 899, discount: 25, icon: "📅" },
+  { name: "VIP", description: "Приоритетная поддержка, безлимит и двадцать устройств", badge: "POPULAR", traffic: 0, devices: 20, price: 1299, icon: "👑" },
+];
+
+const publicCatalog = PUBLIC_PLAN_TEMPLATES.map((template, index) => {
+  const id = index + 1;
+  const durationPrices = [1, 2.8, 5.2, 9.8].map((multiplier) =>
+    Math.round(template.price * multiplier),
+  );
+  const discount = template.discount ?? 0;
+  return {
+    id,
+    name: template.name,
+    description: template.description,
+    badge: template.badge,
+    type: "BOTH",
+    traffic_limit_strategy: "NO_RESET",
+    traffic_limit: template.traffic,
+    device_limit: template.devices,
+    is_trial: false,
+    order_index: id,
+    durations: DURATIONS.map((days, i) => ({
+      days,
+      order_index: i,
+      prices: [
+        {
+          currency: "RUB",
+          price: `${durationPrices[i]}.00`,
+          discounted_price: promoPrice(durationPrices[i], "RUB", discount),
+        },
+        {
+          currency: "XTR",
+          price: String(Math.round(durationPrices[i] / 2)),
+          discounted_price: promoPrice(Math.round(durationPrices[i] / 2), "XTR", discount),
+        },
+      ],
+    })),
+    discount_percent: discount,
+    discount_ends_at: discount ? daysFromNow(5) : null,
+    icon_emoji_id: null,
+    icon_emoji_fallback: template.icon,
+  };
+});
 // the trial: out of the catalog, as on the backend; the quote still prices it
 const TRIAL_PLAN = {
   ...plan(1, "Пробный", 10, 1),
@@ -770,6 +843,15 @@ export const handlers = [
         total: catalog.length,
         anchor_currency: "RUB",
       }),
+  ),
+
+  // public: the landing page shows the catalog to guests
+  http.get(`${API}/plans/public`, () =>
+    HttpResponse.json({
+      items: publicCatalog,
+      total: publicCatalog.length,
+      anchor_currency: "RUB",
+    }),
   ),
 
   http.get(

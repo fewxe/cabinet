@@ -1,10 +1,11 @@
 import { createBrowserRouter } from "react-router";
 
-import { GuestOnly, RequireAuth, Root, ShellIfSignedIn } from "@app/guards";
+import { GuestOnly, RequireAuth, Root, ShellGate, ShellIfSignedIn } from "@app/guards";
 import {
   BotSignInPage,
   ConnectPage,
   InvitedPage,
+  LandingPage,
   LegalPage,
   LinkBotPage,
   LoginCallbackPage,
@@ -22,7 +23,6 @@ import {
   UnsubscribePage,
 } from "@app/lazy-pages";
 import { RouteErrorPage } from "@pages/route-error/RouteErrorPage";
-import { AppShell } from "@widgets/app-shell/AppShell";
 
 export const router = createBrowserRouter([
   {
@@ -74,11 +74,7 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: (
-          <RequireAuth>
-            <AppShell />
-          </RequireAuth>
-        ),
+        element: <ShellGate guest={<LandingPage />} />,
         children: [
           { index: true, element: <SubscriptionPage /> },
           { path: "subscription/:id/connect", element: <ConnectPage /> },

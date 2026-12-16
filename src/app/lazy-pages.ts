@@ -32,3 +32,6 @@ export const UnsubscribePage = lazy(() =>
   import("@pages/unsubscribe/UnsubscribePage").then((m) => ({ default: m.UnsubscribePage })),
 );
 export const LegalPage = lazy(() => import("@pages/legal/LegalPage").then((m) => ({ default: m.LegalPage })));
+export const LandingPage = lazy(() =>
+  import("@pages/landing/LandingPage").then((m) => ({ default: m.LandingPage })),
+);

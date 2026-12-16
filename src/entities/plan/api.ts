@@ -172,6 +172,18 @@ export function useCatalogQuery(access: PlanAccess = PUBLIC_ACCESS) {
   return useQuery(catalogQuery(access));
 }
 
+/** The public plan catalog for guests and the landing page, with descriptions in their language. */
+export function usePublicCatalogQuery(locale: string) {
+  return useQuery({
+    queryKey: ["catalog-public", locale],
+    queryFn: ({ signal }: { signal: AbortSignal }) =>
+      apiGet<{ items: Plan[]; total: number; anchor_currency: string }>(
+        `/plans/public?locale=${encodeURIComponent(locale)}`,
+        signal,
+      ),
+  });
+}
+
 /** Each subscription's renewal catalog, on the same cache as useCatalogQuery. */
 export function useRenewalCatalogQueries(subscriptionIds: number[]) {
   return useQueries({
