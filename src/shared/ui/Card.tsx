@@ -27,7 +27,7 @@ export function Card({ variant = "page", title, icon: Icon, titleFor, round, cla
   const top = variant === "form" ? (title ? "pt-1.5" : "pt-3.5") : "";
   const Title = titleFor ? "label" : "h3";
   const { shape, fill } = useSurface(round);
-  // a 32px phone block is 20px in; a dialog's plate ignores round and keeps 16px
+  // a 28px phone block is 20px in; a dialog's plate ignores round and keeps 16px
   const padding = variant === "page" && shape === "rounded-card" ? "p-5 lg:p-4" : PADDING[variant];
   return (
     // the height eases as the content changes (a skeleton giving way to rows); padding and layout stay inside

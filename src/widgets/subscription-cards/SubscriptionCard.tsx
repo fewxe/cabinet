@@ -18,11 +18,8 @@ import {
   isUnlimited,
   subscriptionNumber,
   timeLeft,
-  trafficAlert,
-  trafficOut,
-  trafficRatio,
 } from "@entities/subscription/lib";
-import { formatBytes, formatDate, formatGb, GB } from "@shared/lib/format";
+import { formatDate } from "@shared/lib/format";
 import { isMiniApp, openExternal } from "@shared/telegram";
 import { Ripple } from "@shared/ui/Ripple";
 
@@ -32,11 +29,6 @@ const SELECTED_EDGE = "glow [--glow-duration:5s] [--glow-from:0%] motion-reduce:
 
 // one palette for the days, the traffic and the strip: white while fine
 const TEXT_TONE = { ok: "", warning: "text-warning", error: "text-error" };
-const BAR_TONE = {
-  ok: "bg-success shadow-[0_0_10px_var(--color-success)]",
-  warning: "bg-warning shadow-[0_0_10px_var(--color-warning)]",
-  error: "bg-error shadow-[0_0_10px_var(--color-error)]",
-};
 const DOT_TONE = { ok: "bg-white/50", warning: "bg-warning", error: "bg-error" };
 // the strip's highlight (.glow) in the alert's color; a disabled or deleted one has nothing to hurry about
 const RING_TONE = {
@@ -100,12 +92,10 @@ export function SubscriptionCard({ sub: given, devicesUsed, compact, noticeApart
   // fixed per mount: the day count needn't tick while the page is open
   const [now] = useState(() => new Date());
   const sub = withoutGraceUsage(given, now);
-  const ratio = trafficRatio(sub.used_traffic, sub.effective_traffic_limit);
   const deviceLimit = sub.effective_device_limit === 0 ? "∞" : String(sub.effective_device_limit);
   const Icon = sub.is_trial ? Gift : Zap;
   const left = timeLeft(sub.expire_at, now);
   const daysTone = daysAlert(sub, now) ?? "ok";
-  const trafficTone = trafficAlert(sub) ?? "ok";
   const notice = compact ? null : cardNotice(sub, now);
   const channel = usePausedChannel(sub);
   // a disabled or deleted card says so on its strip but has no alert edge: there is nothing to act on in time
@@ -121,11 +111,15 @@ export function SubscriptionCard({ sub: given, devicesUsed, compact, noticeApart
   return (
     <div className={`@container/card relative h-full w-full rounded-subscription ${selected && !alert ? SELECTED_EDGE : ""}`}>
       <div
-        className={`relative flex h-full w-full flex-col overflow-hidden rounded-subscription border border-white/[0.14] bg-white/[0.06] backdrop-blur-xl backdrop-saturate-150 ${
+        className={`subscription-card-surface relative flex h-full w-full flex-col overflow-hidden rounded-subscription border border-white/[0.12] ${
           inactive ? "text-muted-foreground" : "text-foreground"
         }`}
       >
-        <BrandMark className="pointer-events-none absolute -right-5 -bottom-5 size-36 opacity-[0.04]" />
+        <BrandMark className="pointer-events-none absolute -right-5 -bottom-5 size-36 opacity-[0.055]" />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 -left-1/2 hidden w-1/2 bg-linear-to-r from-transparent via-white/[0.08] to-transparent motion-safe:block motion-safe:animate-shine"
+        />
 
         <div className="relative flex flex-1 flex-col gap-[clamp(12px,3.35cqw,18px)] px-[clamp(18px,5cqw,28px)] py-[clamp(16px,4.5cqw,24px)] lg:gap-3 lg:px-[18px] lg:py-4">
           <div className="flex items-center justify-between gap-2">
@@ -143,57 +137,25 @@ export function SubscriptionCard({ sub: given, devicesUsed, compact, noticeApart
             </span>
           </div>
 
-          {/* what's left of the traffic, large; the bar shrinks as it's used. With the pills under it, at the foot: a card
-              stretched to the slider's height gets the room under its header. The lone desktop card (over 400px, beside
-              the tiles) has much more of it: the traffic rises 24px off the pills */}
-          {!compact && (
-            <div className="mt-auto flex flex-col lg:@min-[400px]/card:mb-6 gap-[clamp(6px,1.7cqw,9px)] lg:gap-1.5">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className={`text-[length:clamp(26px,7.3cqw,40px)] shrink-0 whitespace-nowrap font-bold leading-[1.1] tracking-tight lg:text-2xl ${TEXT_TONE[trafficTone]}`}>
-                  {sub.effective_traffic_limit === 0
-                    ? "∞"
-                    : sub.used_traffic === null
-                      ? formatGb(sub.effective_traffic_limit, locale)
-                      : formatBytes(Math.max(0, sub.effective_traffic_limit * GB - sub.used_traffic), locale)}
-                </span>
-                {ratio !== null && sub.used_traffic !== null && (
-                  <span className="min-w-0 truncate text-[length:clamp(13px,3.65cqw,18px)] font-bold lg:text-xs lg:@min-[340px]/card:text-sm">
-                    {t("home.trafficUsed", { value: formatBytes(sub.used_traffic, locale) })}
-                  </span>
-                )}
-              </div>
-              {ratio !== null && (
-                <div className="h-[clamp(10px,2.8cqw,14px)] overflow-hidden rounded-full bg-black/[0.28] lg:h-2.5">
-                  <div className={`h-full rounded-full ${inactive ? "bg-white/25" : BAR_TONE[trafficTone]}`} style={{ width: `${(1 - ratio) * 100}%` }} />
-                </div>
-              )}
-              {/* used up: nothing "left of" it to speak of, the strip says why; the empty line keeps the traffic where
-                  it stands on the other cards */}
-              <div className="text-[length:clamp(12px,3.35cqw,16px)] text-muted-foreground lg:text-xs">
-                {trafficOut(sub)
-                  ? " "
-                  : sub.effective_traffic_limit === 0
-                    ? t("home.trafficUnlimited")
-                    : ratio === null
-                      ? t("home.trafficLimit")
-                      : t("home.trafficLeftOf", { limit: formatGb(sub.effective_traffic_limit, locale) })}
-              </div>
+          {/* the plan's name and how many days are left: everything else (the traffic, the devices, the end date)
+              lives in the dashboard cards under the slider */}
+          {!compact ? (
+            <div className="mt-auto">
+              <span
+                className={`text-[length:clamp(34px,9.6cqw,48px)] shrink-0 whitespace-nowrap font-bold leading-[1.02] tracking-[-0.045em] lg:text-[40px] ${TEXT_TONE[daysTone]}`}
+              >
+                {isUnlimited(sub) ? "∞" : t(`home.${left.unit}`, { count: left.count })}
+              </span>
             </div>
-          )}
-
-          {/* on a card wider than 358px the gap grows faster than the rest (15% of the extra width), lifting the traffic
-              into the room a taller card leaves under its header */}
-          <div
-            className={`@container/row flex gap-2 ${compact ? "" : "mt-[clamp(4px,calc(4px_+_(100cqw_-_358px)_*_0.15),40px)] lg:mt-1"}`}
-          >
-            <Pill
-              icon={Clock}
-              label={t("home.left")}
-              value={isUnlimited(sub) ? t("home.noExpiry") : t(`home.${left.unit}`, { count: left.count })}
-              short={isUnlimited(sub) || left.unit === "days" ? undefined : t(`home.${left.unit}Short`, { count: left.count })}
-              tone={TEXT_TONE[daysTone]}
-            />
-            {!compact && (
+          ) : (
+            <div className="@container/row flex gap-2">
+              <Pill
+                icon={Clock}
+                label={t("home.left")}
+                value={isUnlimited(sub) ? t("home.noExpiry") : t(`home.${left.unit}`, { count: left.count })}
+                short={isUnlimited(sub) || left.unit === "days" ? undefined : t(`home.${left.unit}Short`, { count: left.count })}
+                tone={TEXT_TONE[daysTone]}
+              />
               <Pill
                 icon={Smartphone}
                 label={t("home.devices")}
@@ -203,8 +165,8 @@ export function SubscriptionCard({ sub: given, devicesUsed, compact, noticeApart
                     : t("home.devicesOf", { used: devicesUsed, limit: deviceLimit })
                 }
               />
+            </div>
           )}
-          </div>
           {children}
         </div>
 
@@ -341,7 +303,7 @@ function Pill({
   return (
     <span
       ref={ref}
-      className="flex min-w-0 flex-1 items-center justify-between gap-1.5 rounded-full bg-black/[0.22] px-[clamp(12px,3.7cqw,18px)] py-[clamp(6px,1.9cqw,9px)] text-[length:clamp(12px,3.7cqw,16px)] lg:px-3 lg:py-1.5 lg:text-xs"
+      className="flex min-w-0 flex-1 items-center justify-between gap-1.5 rounded-full border border-white/[0.06] bg-black/[0.26] px-[clamp(12px,3.7cqw,18px)] py-[clamp(6px,1.9cqw,9px)] text-[length:clamp(12px,3.7cqw,16px)] lg:px-3 lg:py-1.5 lg:text-xs"
     >
       <Icon className="size-[clamp(14px,4.35cqw,19px)] shrink-0 text-muted-foreground lg:size-3.5 @min-[290px]/row:hidden" />
       <span className="hidden truncate text-muted-foreground @min-[290px]/row:block">{label}</span>

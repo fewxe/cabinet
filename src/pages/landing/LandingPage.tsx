@@ -79,14 +79,14 @@ function LandingPlanCard({ plan, currency }: { plan: Plan; currency: string }) {
 
   return (
     <article
-      className={`relative flex h-full flex-col overflow-hidden rounded-card p-5 text-left glass-panel sm:p-6 ${
+      className={`card-lift relative flex h-full flex-col overflow-hidden rounded-card p-5 text-left glass-panel sm:p-6 ${
         popular ? "ring-1 ring-primary/35" : ""
       }`}
     >
       {plan.badge && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 -left-1/2 hidden w-1/2 bg-linear-to-r from-transparent via-white/[0.06] to-transparent motion-safe:block motion-safe:animate-shine"
+          className="pointer-events-none absolute inset-y-0 -left-1/2 hidden w-1/2 bg-linear-to-r from-transparent via-white/[0.09] to-transparent motion-safe:block motion-safe:animate-shine"
         />
       )}
       <div className="flex items-start justify-between gap-3">

@@ -3,7 +3,7 @@ import { Plus, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useDevicesQuery, type OwnSubscription } from "@entities/subscription/api";
+import type { OwnSubscription } from "@entities/subscription/api";
 import { readStorage, writeStorage } from "@shared/lib/safe-storage";
 import { Ripple } from "@shared/ui/Ripple";
 import { SubscriptionCard } from "@widgets/subscription-cards/SubscriptionCard";
@@ -25,7 +25,7 @@ interface CardsSliderProps {
 // one out of view); desktop: three across, more scroll sideways
 const SLIDE = "w-full shrink-0 snap-center lg:w-[calc((100%-2.5rem)/3)]";
 
-// every card counts its own devices; the selected one shares the query with the devices list
+// the selected card shares its devices query with the devices list; the cards themselves show only days
 function SlideCard({
   sub,
   noticeApart,
@@ -35,15 +35,7 @@ function SlideCard({
   noticeApart?: boolean;
   selected?: boolean;
 }) {
-  const devices = useDevicesQuery(sub.id);
-  return (
-    <SubscriptionCard
-      sub={sub}
-      devicesUsed={devices.data?.total}
-      noticeApart={noticeApart}
-      selected={selected}
-    />
-  );
+  return <SubscriptionCard sub={sub} noticeApart={noticeApart} selected={selected} />;
 }
 
 function scrollToSlide(track: HTMLElement, index: number, behavior: ScrollBehavior) {

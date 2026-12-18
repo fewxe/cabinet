@@ -6,9 +6,16 @@ import { Navigate, useMatch, useNavigate, useSearchParams } from "react-router";
 import { useBrandName } from "@entities/appearance/api";
 import { BrandMark } from "@entities/appearance/BrandMark";
 import { PUBLIC_ACCESS, useCatalogQuery } from "@entities/plan/api";
+import { useReferralQuery } from "@entities/referral/api";
 import { useMeQuery } from "@entities/session/api";
 import { useCabinetSettingsQuery } from "@entities/shop/api";
-import { useActivateTrial, useAutoRenewQuery, useSubscriptionsQuery, useTrialQuery } from "@entities/subscription/api";
+import {
+  useActivateTrial,
+  useAutoRenewQuery,
+  useDevicesQuery,
+  useSubscriptionsQuery,
+  useTrialQuery,
+} from "@entities/subscription/api";
 import { canBuyMore, canRenew, cardNotice, inGrace, isCutOff } from "@entities/subscription/lib";
 import { InstallPromptCard } from "@features/install-prompt/InstallPromptCard";
 import { markPushPromptEligible } from "@features/push-prompt/push-prompt";
@@ -30,11 +37,13 @@ import { DevicesCard } from "@widgets/devices/DevicesCard";
 import { HeaderSlot } from "@widgets/page-header/HeaderSlot";
 import { HeaderIcon } from "@widgets/page-header/PageHeader";
 import { PromoDialog } from "@widgets/promo/PromoDialog";
+import { RedeemDaysDialog } from "@widgets/redeem-days/RedeemDaysDialog";
 import { CardsSlider } from "@widgets/subscription-cards/CardsSlider";
 import { NoticeBar } from "@widgets/subscription-cards/SubscriptionCard";
 import { pickSelected } from "@widgets/subscription-cards/select";
 
 import { LogoArt } from "./EmptyArt";
+import { HomeMetrics, TrafficCard } from "./HomeCards";
 
 import { AutoRenewCard } from "./AutoRenewCard";
 
@@ -147,6 +156,14 @@ function HomeSkeleton() {
           />
         ))}
       </div>
+      <div className="grid gap-5 md:grid-cols-[1.6fr_0.8fr]">
+        <Skeleton round className="h-56" />
+        <div className="grid grid-cols-2 gap-3 sm:gap-[18px]">
+          {[0, 1].map((i) => (
+            <Skeleton round key={i} className="h-[130px] sm:h-40" />
+          ))}
+        </div>
+      </div>
       <Skeleton round className="h-28" />
     </div>
   );
@@ -157,6 +174,8 @@ export function SubscriptionPage() {
   const navigate = useNavigate();
   const subscriptions = useSubscriptionsQuery();
   const settings = useCabinetSettingsQuery();
+  const me = useMeQuery();
+  const referral = useReferralQuery();
   // the user's last pick; what's shown goes through pickSelected so a refetch can't strand it
   // a notification link opens on its subscription (`?sub=`), and `renew=1` goes straight on to renewing it
   const [params, setParams] = useSearchParams();
@@ -167,6 +186,7 @@ export function SubscriptionPage() {
   const [chosenId, setChosenId] = useState<number | null>(linkedId);
   const [trialActivated, setTrialActivated] = useState(false);
   const [promoOpen, setPromoOpen] = useState(false);
+  const [redeemOpen, setRedeemOpen] = useState(false);
   const [buyInView, setBuyInView] = useState(false);
   // the "buy" slide in view on a phone: what's below still belongs to the last card, so it steps back
   const away = `transition-opacity ${buyInView ? "max-lg:pointer-events-none max-lg:opacity-30" : ""}`;
@@ -177,6 +197,12 @@ export function SubscriptionPage() {
     chosenId,
     items.map((s) => s.id),
   );
+  // the home's metric row shares these with the cards and the profile
+  const devices = useDevicesQuery(selectedId);
+  const referralProgram = referral.data?.program;
+  const rewardType = referralProgram?.enabled ? referralProgram.reward_type : undefined;
+  const points = referral.data?.points ?? me.data?.points;
+  const bonusDays = referral.data?.bonus_days ?? me.data?.bonus_days;
   // the plan the selected subscription renews into, as the backend decides (a link plan, one closed to new buyers)
   const catalog = useCatalogQuery({ ...PUBLIC_ACCESS, renew_subscription_id: selectedId });
   // the auto-renewal card's own query: one about to renew by itself isn't urged to be renewed by hand
@@ -299,6 +325,13 @@ export function SubscriptionPage() {
     </>
   );
 
+  const scrollToDevices = () => {
+    const target = document.getElementById("home-devices");
+    if (!target) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
   return (
     <>
       {renewLink && selected && selected.id === linkedId && !catalog.isPending && renewTo && (
@@ -355,6 +388,20 @@ export function SubscriptionPage() {
             </div>
           </div>
 
+          {/* the prototype's dashboard: traffic over the home metrics, no extra quick-actions panel beside it */}
+          <div className={`${away} mt-5 grid gap-5 lg:grid-cols-[1.6fr_0.8fr] lg:items-start`}>
+            <TrafficCard sub={selected} />
+            <HomeMetrics
+              devicesUsed={devices.data?.total}
+              deviceLimit={selected.effective_device_limit ?? 0}
+              rewardType={rewardType}
+              points={points}
+              bonusDays={bonusDays}
+              onDevices={scrollToDevices}
+              onRedeemDays={() => setRedeemOpen(true)}
+            />
+          </div>
+
           {/* right after a purchase or a trial, once per browser */}
           <PushPromptCard />
           {/* a phone's browser, once per browser */}
@@ -362,12 +409,13 @@ export function SubscriptionPage() {
           <div className={`${away} mt-5`}>
             <AutoRenewCard key={selected.id} subscriptionId={selected.id} expiresAt={selected.expire_at} />
           </div>
-          <div className={`${away} mt-5 lg:flex lg:flex-1 lg:flex-col lg:*:flex-1`}>
+          <div id="home-devices" className={`${away} mt-5 scroll-mt-4 lg:flex lg:flex-1 lg:flex-col lg:*:flex-1`}>
             <DevicesCard key={selected.id} subscription={selected} canConnect={!cutOff} />
           </div>
         </div>
       )}
       <PromoDialog open={promoOpen} onClose={() => setPromoOpen(false)} />
+      <RedeemDaysDialog open={redeemOpen} onClose={() => setRedeemOpen(false)} bonusDays={bonusDays ?? 0} />
     </>
   );
 }

@@ -1,14 +1,32 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { createMemoryRouter, MemoryRouter, Route, RouterProvider, Routes, useLocation } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import i18n from "@shared/i18n";
 
 import { SubscriptionPage } from "./SubscriptionPage";
 
 const state = vi.hoisted(() => ({
   catalog: { isPending: false, isError: false, data: { items: [{ id: 3 }] } } as object,
   notice: null as string | null,
+  devices: undefined as { total: number } | undefined,
+  me: undefined as { points?: string; bonus_days?: number } | undefined,
+  referral:
+    undefined as
+      | {
+          points: string;
+          bonus_days: number;
+          program: { enabled: boolean; reward_type: "EXTRA_DAYS" | "POINTS" };
+        }
+      | undefined,
 }));
+
+afterEach(() => {
+  state.devices = undefined;
+  state.me = undefined;
+  state.referral = undefined;
+});
 
 vi.mock("@entities/appearance/api", () => ({ useBrandName: () => "Brand" }));
 vi.mock("@entities/appearance/BrandMark", () => ({ BrandMark: () => null }));
@@ -19,14 +37,15 @@ vi.mock("@entities/plan/api", () => ({
 vi.mock("@entities/referral/api", () => ({
   invitedCount: () => 0,
   useRedeemTargetsQuery: () => ({ data: undefined }),
-  useReferralQuery: () => ({ data: undefined }),
+  useReferralQuery: () => ({ data: state.referral }),
 }));
-vi.mock("@entities/session/api", () => ({ maxDiscount: () => 0, useMeQuery: () => ({ data: undefined }) }));
+vi.mock("@entities/session/api", () => ({ maxDiscount: () => 0, useMeQuery: () => ({ data: state.me }) }));
 vi.mock("@entities/shop/api", () => ({
   useCabinetSettingsQuery: () => ({ isPending: false, isError: false, data: { max_active_subscriptions: null } }),
 }));
 vi.mock("@entities/subscription/api", () => ({
   useAutoRenewQuery: () => ({ data: undefined }),
+  useDevicesQuery: () => ({ data: state.devices }),
   useSetAutoRenew: () => ({ mutate: () => undefined, isPending: false, error: null }),
   useActivateTrial: () => ({}),
   useTrialQuery: () => ({}),
@@ -36,9 +55,33 @@ vi.mock("@entities/subscription/api", () => ({
     isSuccess: true,
     data: {
       items: [
-        { id: 5, plan_id: 9, is_trial: false, expire_at: "2030-01-01T00:00:00Z" },
-        { id: 7, plan_id: 3, is_trial: false, expire_at: "2030-01-01T00:00:00Z" },
-        { id: 8, plan_id: 3, is_trial: true, expire_at: "2030-01-01T00:00:00Z" },
+        {
+          id: 5,
+          plan_id: 9,
+          is_trial: false,
+          expire_at: "2030-01-01T00:00:00Z",
+          effective_device_limit: 5,
+          effective_traffic_limit: 1000,
+          used_traffic: 500 * 1024 ** 3,
+        },
+        {
+          id: 7,
+          plan_id: 3,
+          is_trial: false,
+          expire_at: "2030-01-01T00:00:00Z",
+          effective_device_limit: 5,
+          effective_traffic_limit: 1000,
+          used_traffic: 500 * 1024 ** 3,
+        },
+        {
+          id: 8,
+          plan_id: 3,
+          is_trial: true,
+          expire_at: "2030-01-01T00:00:00Z",
+          effective_device_limit: 1,
+          effective_traffic_limit: 100,
+          used_traffic: 10 * 1024 ** 3,
+        },
       ],
     },
   }),
@@ -48,7 +91,13 @@ vi.mock("@entities/subscription/lib", () => ({
   canRenew: (s: { plan_id: number; is_trial: boolean }, items: { id: number }[]) =>
     !s.is_trial && items.some((p) => p.id === s.plan_id),
   cardNotice: () => state.notice,
+  inGrace: () => false,
   isCutOff: () => false,
+  isUnlimited: () => false,
+  trafficAlert: () => null,
+  trafficOut: () => false,
+  trafficRatio: (used: number | null, limitGb: number) =>
+    used === null || limitGb === 0 ? null : Math.min(1, used / (limitGb * 1024 ** 3)),
 }));
 vi.mock("@features/push-prompt/PushPromptCard", () => ({ PushPromptCard: () => null }));
 vi.mock("@widgets/devices/DevicesCard", () => ({ DevicesCard: () => null }));
@@ -228,5 +277,47 @@ describe("SubscriptionPage notification links", () => {
       expect(text("where")).toBe("/purchase/3?type=RENEW&sub=7");
       await unmount();
     });
+  });
+});
+
+describe("SubscriptionPage home dashboard", () => {
+  it("shows only points when the referral program awards points", async () => {
+    state.referral = {
+      points: "120.50",
+      bonus_days: 9,
+      program: { enabled: true, reward_type: "POINTS" },
+    };
+    const { links, unmount } = await render("/?sub=7");
+    expect(document.body.textContent).toContain(i18n.t("home.points"));
+    expect(document.body.textContent).not.toContain(i18n.t("home.bonusDays"));
+    expect(links()).toContain("/invite");
+    await unmount();
+  });
+
+  it("shows only bonus days when the referral program awards extra days", async () => {
+    state.referral = {
+      points: "120.50",
+      bonus_days: 9,
+      program: { enabled: true, reward_type: "EXTRA_DAYS" },
+    };
+    const { unmount } = await render("/?sub=7");
+    expect(document.body.textContent).toContain(i18n.t("home.bonusDays"));
+    expect(document.body.textContent).not.toContain(i18n.t("home.points"));
+    await unmount();
+  });
+
+  it("paints the normal traffic bar with the backend accent class", async () => {
+    const { unmount } = await render("/?sub=7");
+    const fill = document.querySelector(".home-traffic-bar");
+    expect(fill).not.toBeNull();
+    expect((fill as HTMLElement).style.width).toBe("50%");
+    await unmount();
+  });
+
+  it("keeps the original cabinet action tiles without a quick-actions panel", async () => {
+    const { links, unmount } = await render("/?sub=7");
+    expect(document.querySelector('[aria-labelledby="home-quick-actions"]')).toBeNull();
+    expect(links()).toContain("/purchase?type=CHANGE&sub=7");
+    await unmount();
   });
 });

@@ -1,7 +1,43 @@
 @import "tailwindcss";
 
+/* Self-hosted Inter (the designer prototype's typeface), subset to the cabinet's
+   languages. font-src 'self' in the CSP keeps Google Fonts out of the app. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-cyrillic-ext.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* Colors from remnashop.dev's Fumadocs dark theme (.dark CSS vars, --color-fd-*). */
 @theme {
+  --font-sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
   --color-canvas: #111111;
   /* Form input/select fields, separate from --color-canvas so changing the
      page background doesn't repaint every input. */
@@ -28,10 +64,10 @@
      on a 36px (h-9) item that's exactly a pill */
   --radius-popover-item: 18px;
   --radius-dialog: 24px;
-  /* the home page's blocks: the corners of its 64px notice pill (NoticeBar), on tiles and cards of any height */
-  --radius-card: 32px;
-  /* the subscription cards and the slider's buy slide: --radius-card's 32px at every width, desktop too */
-  --radius-subscription: 32px;
+  /* the home page's blocks: the designer's softer card corners (28px), on tiles and cards of any height */
+  --radius-card: 28px;
+  /* the subscription cards and the slider's buy slide: the same softer corners at every width, desktop too */
+  --radius-subscription: 28px;
   /* the one action to take (PulseButton): a primary glow round it flares and fades */
   --animate-glow-pulse: glow-pulse 2.4s ease-in-out infinite;
   @keyframes glow-pulse {
@@ -187,26 +223,80 @@
   }
 }
 
-/* The panel's liquid glass (its app/styles.css). panel: a page's card, a translucent fill with a specular top rim,
-   no backdrop-filter (the frame already blurs the shader); dialog: a dialog or a popover over the dimmed page;
-   well: a sunken field. Reduced transparency swaps the fill for an opaque one. */
+/* The panel's liquid glass, restyled after the v21 prototype: a darker obsidian glass card with a
+   faint top-right sheen and crisp rim. panel: a page's card; dialog: a dialog or a popover over the dimmed
+   page; well: a sunken field. Reduced transparency swaps the fill for an opaque one. */
 @utility glass-panel {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.025));
+  background:
+    radial-gradient(125% 110% at 100% 0%, rgb(255 255 255 / 0.085), transparent 44%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.018)),
+    linear-gradient(155deg, rgb(24 27 33 / 0.76), rgb(10 12 16 / 0.86));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.15),
+    inset 0 0 0 1px rgb(255 255 255 / 0.075),
+    0 20px 44px -24px rgb(0 0 0 / 0.68),
+    0 4px 14px -8px rgb(0 0 0 / 0.38);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+  @media (prefers-reduced-transparency: reduce) {
+    background: linear-gradient(160deg, #181b21, #0e1014);
+  }
+}
+
+/* Cards brighten their rim on hover (plan cards, tiles, capsules), keeping the designer's calm motion. */
+@media (hover: hover) and (pointer: fine) {
+  .glass-panel:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.19),
+      inset 0 0 0 1px rgb(255 255 255 / 0.125),
+      0 24px 48px -24px rgb(0 0 0 / 0.72),
+      0 4px 14px -8px rgb(0 0 0 / 0.42);
+  }
+}
+
+/* A clickable card's small hover lift, matching the prototype's tactile plan rows. */
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Subscription card: the designer's obsidian glass, with a corner glow and the accent's faint tint. */
+.subscription-card-surface {
+  background:
+    radial-gradient(110% 95% at 100% 0%, rgb(255 255 255 / 0.11), transparent 46%),
+    radial-gradient(80% 80% at 0% 100%, color-mix(in oklab, var(--color-primary) 10%, transparent), transparent 62%),
+    linear-gradient(155deg, rgb(30 33 40 / 0.88), rgb(12 14 18 / 0.94));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.14),
-    inset 0 0 0 1px rgb(255 255 255 / 0.07),
-    0 8px 16px -8px rgb(0 0 0 / 0.4);
+    inset 0 -1px 0 rgb(255 255 255 / 0.03),
+    0 20px 46px -24px rgb(0 0 0 / 0.74);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  transition:
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
   @media (prefers-reduced-transparency: reduce) {
-    background: var(--color-surface);
+    background: linear-gradient(155deg, #1d2027, #0d0f13);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
+}
+
+/* The home traffic bar: the prototype's white fill, recolored with the backend's accent theme. */
+.home-traffic-bar {
+  background: var(--color-primary);
+  box-shadow: 0 0 22px color-mix(in oklab, var(--color-primary) 34%, transparent);
 }
 
 /* a raised capsule: the avatar, as the panel's (also its active tab, switch knob) */
 @utility glass-control {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06));
+  background: linear-gradient(145deg, rgb(34 37 44 / 0.95), rgb(15 17 22 / 0.98));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.25),
-    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
     0 6px 16px -8px rgb(0 0 0 / 0.5);
   @media (prefers-reduced-transparency: reduce) {
     background: var(--color-popover);
@@ -255,6 +345,14 @@ html {
    base`, not unlayered, so a `focus-visible:outline-none` utility (in
    `@layer utilities`) still wins: unlayered CSS beats any layer. */
 @layer base {
+  html {
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
   :focus-visible {
     outline: 1px solid var(--color-primary);
     outline-offset: 2px;
@@ -424,5 +522,115 @@ body {
 @keyframes glow-sweep {
   to {
     --glow-angle: 360deg;
+  }
+}
+
+/* Bottom navigation after the prototype's final v18 pass: a calm, transparent dark-glass capsule (no
+   animated light field) with the active tab's translucent glass selection gliding between icon-only tabs. */
+.bottom-nav-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 40px;
+  background: rgb(10 11 14 / 0.16);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-top-color: rgb(255 255 255 / 0.22);
+  border-bottom-color: rgb(255 255 255 / 0.075);
+  -webkit-backdrop-filter: blur(26px) saturate(1.35) brightness(1.03);
+  backdrop-filter: blur(26px) saturate(1.35) brightness(1.03);
+  box-shadow:
+    0 18px 48px rgb(0 0 0 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 -1px 0 rgb(255 255 255 / 0.025);
+}
+/* a quiet static glass edge highlight along the top */
+.bottom-nav-shell::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  inset: 1px 13% auto;
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.26), transparent);
+  opacity: 0.55;
+}
+.bottom-nav-selection {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-top-color: rgb(255 255 255 / 0.18);
+  border-bottom-color: rgb(255 255 255 / 0.055);
+  background: rgb(255 255 255 / 0.055);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 6px 18px rgb(0 0 0 / 0.12);
+  -webkit-backdrop-filter: blur(14px) brightness(1.08);
+  backdrop-filter: blur(14px) brightness(1.08);
+}
+.bottom-nav-tab {
+  color: #8e95a3;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.3);
+  transition:
+    color 0.22s ease,
+    transform 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottom-nav-tab[data-active="true"] {
+  color: rgb(255 255 255 / 0.98);
+  text-shadow:
+    0 1px 14px rgb(255 255 255 / 0.06),
+    0 2px 10px rgb(0 0 0 / 0.42);
+}
+.bottom-nav-tab:active {
+  transform: scale(0.97);
+}
+.bottom-nav-icon {
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.9, 0.2, 1.15),
+    filter 0.28s ease;
+}
+.bottom-nav-tab[data-active="true"] .bottom-nav-icon {
+  transform: translateY(-1px) scale(1.055);
+}
+.bottom-nav-tab:active .bottom-nav-icon {
+  transform: scale(0.9);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bottom-nav-tab:hover {
+    color: #c9ced6;
+  }
+  .bottom-nav-tab:not([data-active="true"]):hover {
+    transform: translateY(-1px);
+  }
+}
+@media (max-width: 699px) {
+  .bottom-nav-shell {
+    border-radius: 34px;
+    background: rgb(10 11 14 / 0.13);
+    -webkit-backdrop-filter: blur(24px) saturate(1.3) brightness(1.025);
+    backdrop-filter: blur(24px) saturate(1.3) brightness(1.025);
+    box-shadow:
+      0 14px 38px rgb(0 0 0 / 0.27),
+      inset 0 1px 0 rgb(255 255 255 / 0.11);
+  }
+  .bottom-nav-selection {
+    border-radius: 27px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-tab,
+  .bottom-nav-icon {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bottom-nav-shell {
+    background: #111318;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .bottom-nav-selection {
+    background: rgb(255 255 255 / 0.1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

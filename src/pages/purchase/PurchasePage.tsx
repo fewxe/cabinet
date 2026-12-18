@@ -61,7 +61,7 @@ function PlanCard(props: { plan: Plan; currency: string; to?: string; state?: ob
     <>
       {plan.badge && !dimmed && (
         <span
-          className="pointer-events-none absolute inset-y-0 -left-1/2 hidden w-1/2 bg-linear-to-r from-transparent via-white/[0.06] to-transparent motion-safe:block motion-safe:animate-shine"
+          className="pointer-events-none absolute inset-y-0 -left-1/2 hidden w-1/2 bg-linear-to-r from-transparent via-white/[0.09] to-transparent motion-safe:block motion-safe:animate-shine"
         />
       )}
       {/* phone: the name, the description, what's inside with the price beside it, the button under them; desktop: one
@@ -141,7 +141,7 @@ function PlanCard(props: { plan: Plan; currency: string; to?: string; state?: ob
     );
   }
   return (
-    <Link to={to} state={state} className={`${frame} text-foreground`}>
+    <Link to={to} state={state} className={`${frame} card-lift text-foreground`}>
       {body}
       <Ripple />
     </Link>
