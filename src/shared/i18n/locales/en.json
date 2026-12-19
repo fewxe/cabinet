@@ -811,46 +811,57 @@
     "nav": {
       "features": "Features",
       "plans": "Plans",
-      "how": "How it works"
+      "how": "Setup",
+      "faq": "FAQ"
     },
     "hero": {
-      "eyebrow": "Your subscription cabinet",
-      "title": "Everything for your subscription in one place",
-      "subtitle": "Compare plans, connect devices and manage your subscription online — in the browser or right in Telegram.",
-      "primary": "Sign in to cabinet",
+      "title": "Your everyday internet.",
+      "titleAccent": "Protected.",
+      "subtitle": "We encrypt traffic on your phone and computer — at home and on public Wi-Fi. One subscription for all your devices.",
+      "primary": "Open cabinet",
       "secondary": "View plans",
       "points": {
-        "first": "No app to install",
-        "second": "Up-to-date prices",
-        "third": "Works on any device"
+        "first": "Traffic encryption",
+        "second": "One subscription, all devices",
+        "third": "Connected in a minute"
+      },
+      "status": {
+        "title": "Connection protected",
+        "subtitle": "Encryption runs on your device",
+        "wifi": "Public Wi-Fi",
+        "wifiValue": "protected",
+        "encrypted": "Traffic",
+        "encryptedValue": "encrypted",
+        "devices": "Devices",
+        "devicesValue": "on one subscription"
       }
     },
     "features": {
-      "title": "Everything you need at hand",
-      "subtitle": "A simple cabinet for your subscription: connect, pay and stay in control.",
+      "title": "What you get",
+      "subtitle": "The short version. The rest is in the cabinet.",
       "items": {
-        "speed": {
-          "title": "Fast setup",
-          "text": "Get a link or QR code and connect your device in a couple of minutes."
+        "protected": {
+          "title": "Encrypted traffic",
+          "text": "Passwords, chats and payments never leave in plain text — even over someone else's Wi-Fi."
         },
         "devices": {
-          "title": "Any devices",
-          "text": "Phones, computers and TVs — manage all your connections from one cabinet."
+          "title": "All devices at once",
+          "text": "Phone, laptop, tablet and TV run on a single subscription."
         },
-        "prices": {
-          "title": "Transparent prices",
-          "text": "All plans and periods are shown upfront, with no hidden fees."
+        "speed": {
+          "title": "Fast and ad-free",
+          "text": "Videos and services open quickly, without ad breaks."
         },
         "payment": {
-          "title": "Easy payment",
-          "text": "Pay with familiar methods and keep track of your payment history."
+          "title": "Pay in two clicks",
+          "text": "Card, SBP and other familiar methods. Prices and limits are shown before you pay."
         }
       }
     },
     "plans": {
       "eyebrow": "Plans",
-      "title": "Choose your plan",
-      "subtitle": "Limits, periods and prices for every plan are right here. Sign in to purchase.",
+      "title": "Straightforward pricing",
+      "subtitle": "Period, traffic and device count right on each card. Sign in to purchase.",
       "choose": "Choose plan",
       "noPrice": "Price is unavailable for now",
       "empty": "Plans will appear here soon",
@@ -859,25 +870,51 @@
       "note": "The final price is calculated at checkout for the chosen period."
     },
     "steps": {
-      "title": "How it works",
-      "subtitle": "From sign-in to a connected device in three simple steps.",
+      "title": "Three steps and you're online",
+      "subtitle": "From opening the cabinet to connecting — just a couple of minutes.",
       "signIn": {
-        "title": "Sign in",
-        "text": "Use Telegram, email or another convenient sign-in method."
+        "title": "Open the cabinet",
+        "text": "Sign in in your browser or via Telegram — whichever is easier."
       },
       "choose": {
-        "title": "Choose a plan",
-        "text": "Compare prices, periods and limits, then pay online."
+        "title": "Pick a plan",
+        "text": "Period, traffic and devices at a glance. Pay online."
       },
       "connect": {
-        "title": "Connect your device",
-        "text": "Follow the simple guide — your link and QR code are already in the cabinet."
+        "title": "Connect a device",
+        "text": "The link and QR code are already in your cabinet — setup takes a minute."
+      }
+    },
+    "faq": {
+      "title": "Still have questions?",
+      "subtitle": "The short version of how it works.",
+      "items": {
+        "why": {
+          "question": "Why do I need a protected connection?",
+          "answer": "It encrypts traffic between your device and the internet. Passwords and chats never travel in plain text — especially important on public Wi-Fi in cafés, hotels and airports."
+        },
+        "what": {
+          "question": "What can others see?",
+          "answer": "Your ISP and the Wi-Fi owner only see an encrypted stream to our server, not the sites you open."
+        },
+        "devices": {
+          "question": "How many devices can I connect?",
+          "answer": "As many as your plan allows. Phone, laptop, tablet and TV all share one subscription."
+        },
+        "traffic": {
+          "question": "What if I run out of traffic?",
+          "answer": "Your remaining traffic is shown in the cabinet. When the limit is used up, renew or pick a plan with a bigger allowance."
+        },
+        "payment": {
+          "question": "How do I pay?",
+          "answer": "By card, SBP or another method available in the cabinet. Price and period are shown before you pay."
+        }
       }
     },
     "cta": {
-      "title": "Ready to get started?",
-      "subtitle": "Sign in to your cabinet to choose a plan and connect your devices.",
-      "button": "Sign in to cabinet"
+      "title": "Try it on your connection",
+      "subtitle": "Open the cabinet, pick a plan and connect your first device in a minute.",
+      "button": "Open cabinet"
     },
     "footer": {
       "documents": "Documents"

@@ -39,25 +39,45 @@ function formatParsed(parsed: ParsedNumber, value: number): string {
   return `${parsed.prefix}${grouped}${frac ? parsed.decimalSep + frac : ""}${parsed.suffix}`;
 }
 
-// Counts up to the value on load and from the old value on change, keeping the caller's formatting.
-export function CountUp({ text }: { text: string }) {
+// Counts up to the value on load and from the old value on change, keeping the caller's formatting. Like a page's
+// landing prices, it can wait for the element to scroll into view and stagger its start.
+export function CountUp({
+  text,
+  animate: shouldAnimate = true,
+  start = true,
+  delay = 0,
+  duration = 0.8,
+  ease = EASE_SOFT,
+}: {
+  text: string;
+  /** false: the final value at once (reduced motion, no observer) */
+  animate?: boolean;
+  /** false: hold at zero until the element is on screen */
+  start?: boolean;
+  delay?: number;
+  duration?: number;
+  ease?: readonly [number, number, number, number] | ((t: number) => number);
+}) {
   const parsed = parseNumber(text);
   const target = parsed?.value;
   const fromRef = useRef(0);
   const [shown, setShown] = useState(0);
 
   useEffect(() => {
-    if (target === undefined) return;
+    if (target === undefined || !shouldAnimate || !start) return;
     const controls = animate(fromRef.current, target, {
-      duration: 0.8,
-      ease: EASE_SOFT,
+      duration,
+      delay,
+      ease,
       onUpdate: (latest) => {
         fromRef.current = latest;
         setShown(latest);
       },
     });
     return () => controls.stop();
-  }, [target]);
+  }, [target, shouldAnimate, start, delay, duration, ease]);
 
-  return <>{parsed ? formatParsed(parsed, shown) : text}</>;
+  if (!parsed || !shouldAnimate) return <>{text}</>;
+  // off screen: the count starts at zero once the card scrolls into view
+  return <>{formatParsed(parsed, start ? shown : 0)}</>;
 }

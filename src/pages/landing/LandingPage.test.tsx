@@ -124,7 +124,7 @@ describe("LandingPage", () => {
     await act(async () => {
       ru?.click();
     });
-    await until(() => expect(container.textContent).toContain("Всё для вашей подписки в одном месте"));
+    await until(() => expect(container.textContent).toContain("Ваш привычный интернет."));
     await until(() =>
       expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/plans/public?locale=ru"))).toBe(true),
     );
@@ -155,8 +155,13 @@ describe("LandingPage", () => {
     await until(() => expect(client.isFetching()).toBe(0));
     await tick();
 
-    expect(container.textContent).toContain("Everything for your subscription in one place");
+    expect(container.textContent).toContain("Your everyday internet.");
+    expect(container.textContent).toContain("Protected.");
     expect(container.textContent).toContain("Failed to load");
     expect(container.querySelector('a[href="/login"]')).not.toBeNull();
+    expect(container.querySelector("header")?.className).toContain("sticky");
+    expect(container.querySelector("header")?.className).toContain("top-0");
+    expect(document.documentElement.classList.contains("landing-snap")).toBe(true);
+    expect(container.querySelectorAll(".landing-snap-point").length).toBeGreaterThan(0);
   });
 });

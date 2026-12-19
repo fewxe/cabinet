@@ -79,6 +79,42 @@
       box-shadow: 0 0 22px 2px color-mix(in oklab, var(--color-primary) 55%, transparent);
     }
   }
+  /* a section rising into view on the landing page; motion-safe only, so reduced motion gets it at rest */
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  /* a soft drifting glow behind the landing hero and its dashboard */
+  --animate-float: float 9s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+      transform: translate3d(0, -18px, 0) scale(1.05);
+    }
+  }
+  /* the shield's quiet ripple: the ring expands from it and fades */
+  --animate-pulse-ring: pulse-ring 2.8s ease-out infinite;
+  @keyframes pulse-ring {
+    0% {
+      opacity: 0.55;
+      transform: scale(0.95);
+    }
+    75%,
+    100% {
+      opacity: 0;
+      transform: scale(1.85);
+    }
+  }
   /* the connect start screen's glow (pages/connect/HeroArt). CSS, not motion: the pages sit under AnimatePresence
      initial={false}, which lands a motion loop on its last frame and never starts it */
   --animate-breathe: breathe 3.2s ease-in-out infinite;
@@ -423,6 +459,38 @@ input:-webkit-autofill {
 body {
   margin: 0;
   color: var(--color-foreground);
+}
+
+/* The landing's scrolled header: the inline bar condenses into a floating pill of plain translucent glass (no
+   gradient), with a hairline rim and a soft shadow. */
+.landing-header-pill {
+  background-color: color-mix(in srgb, var(--color-canvas) 62%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 14px 34px -18px rgb(0 0 0 / 0.7);
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-canvas);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The landing's scroll: only the first screen is a magnet. The page snaps back to the hero near the top under the
+   sticky header; everything below scrolls freely. The magnet is a 1px marker at the hero's top (not the section
+   itself): a snap area taller than the screen would also snap to its bottom edge and drag content away. */
+html.landing-snap {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: calc(var(--safe-top) + 4rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.landing-snap {
+    scroll-behavior: smooth;
+  }
+}
+html.landing-snap .landing-snap-point {
+  scroll-snap-align: start;
 }
 
 /* The panel's scroll-fade-y: a scroller's content fades into its top and bottom edges instead of a hard clip. The
