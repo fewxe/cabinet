@@ -410,7 +410,11 @@ export function Snowfall() {
       scrollers = new WeakMap();
     };
     resize();
-    const flakes = Array.from({ length: FLAKE_COUNT }, () => spawnFlake(width, height));
+    // phones get fewer flakes: the same gentle snowfall with a lighter 2D canvas
+    const flakes = Array.from(
+      { length: window.matchMedia("(pointer: coarse)").matches ? 44 : FLAKE_COUNT },
+      () => spawnFlake(width, height),
+    );
 
     let frame = 0;
     let running = false;

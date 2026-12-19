@@ -413,7 +413,7 @@ export function LandingPage() {
   }, []);
 
   return (
-    <div className="relative min-h-[var(--tg-viewport-stable-height,100dvh)]">
+    <div className="relative min-h-[var(--tg-viewport-stable-height,100svh)]">
       {/* sticky at the root: part of the page on the first screen, condenses into a floating translucent pill on scroll */}
       <header className="sticky top-0 z-50 pt-[var(--safe-top)]">
         <div
@@ -485,23 +485,25 @@ export function LandingPage() {
       </header>
 
       <main className="relative overflow-x-clip">
-        {/* the first screen: fills the viewport under the header, so the next block starts only after a scroll */}
-        <section className="relative flex min-h-[calc(var(--tg-viewport-stable-height,100dvh)-var(--safe-top)-4rem)] flex-col justify-center border-b border-white/[0.04] px-4 pt-10 pb-10 sm:px-6 sm:pt-12 sm:pb-12">
+        {/* the first screen fills the visible viewport under the header: svh, not dvh, so Android Chrome's collapsing
+            toolbar doesn't mis-measure the first paint and re-center the block a frame later */}
+        <section className="relative flex min-h-[calc(var(--tg-viewport-stable-height,100svh)-var(--safe-top)-4rem)] flex-col justify-center border-b border-white/[0.04] px-4 pt-8 pb-8 sm:px-6 sm:pt-12 sm:pb-12">
           <LandingSnapPoint />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 opacity-[0.16] [background-image:linear-gradient(to_right,rgb(255_255_255/0.09)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.09)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]"
           />
+          {/* big blurred glows stay static: animating a blur that large repaints it every frame and stalls iOS Safari */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-[-120px] left-1/2 -z-10 h-[440px] w-[min(780px,100vw)] -translate-x-1/2 rounded-full bg-primary/15 blur-[120px] motion-safe:animate-float"
+            className="pointer-events-none absolute top-[-120px] left-1/2 -z-10 h-[440px] w-[min(780px,100vw)] -translate-x-1/2 rounded-full bg-primary/15 blur-[120px]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-40 right-[-120px] -z-10 size-72 rounded-full bg-primary/10 blur-[90px] motion-safe:animate-float [animation-delay:2s]"
+            className="pointer-events-none absolute top-40 right-[-120px] -z-10 size-72 rounded-full bg-primary/10 blur-[90px]"
           />
 
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
             <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
               <h1 className="text-4xl leading-[1.06] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                 <span className="block motion-safe:animate-rise" style={{ animationDelay: "80ms" }}>
@@ -551,12 +553,12 @@ export function LandingPage() {
               <div className="relative mx-auto w-full max-w-[440px] lg:ml-auto lg:max-w-none">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-10 -z-10 rounded-full bg-primary/15 blur-3xl motion-safe:animate-breathe"
+                  className="pointer-events-none absolute -inset-10 -z-10 rounded-full bg-primary/15 blur-3xl"
                 />
                 <div className="relative overflow-hidden rounded-card glass-panel p-5 sm:p-6">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-24 -right-16 size-56 rounded-full bg-primary/20 blur-3xl motion-safe:animate-float"
+                    className="pointer-events-none absolute -top-24 -right-16 size-56 rounded-full bg-primary/20 blur-3xl"
                   />
                   <div className="relative flex items-center gap-3.5">
                     <span className="relative flex size-12 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary">
@@ -661,7 +663,7 @@ export function LandingPage() {
           <div className="relative mx-auto max-w-6xl overflow-hidden rounded-card glass-panel px-6 py-10 text-center sm:px-10 sm:py-12">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[min(560px,100%)] -translate-x-1/2 rounded-full bg-primary/20 blur-3xl motion-safe:animate-breathe"
+              className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[min(560px,100%)] -translate-x-1/2 rounded-full bg-primary/20 blur-3xl"
             />
             <div className="relative mx-auto flex max-w-xl flex-col items-center">
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t("landing.cta.title")}</h2>

@@ -465,8 +465,8 @@ body {
    gradient), with a hairline rim and a soft shadow. */
 .landing-header-pill {
   background-color: color-mix(in srgb, var(--color-canvas) 62%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(1.3);
-  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.1),
     0 14px 34px -18px rgb(0 0 0 / 0.7);
@@ -477,17 +477,12 @@ body {
   }
 }
 
-/* The landing's scroll: only the first screen is a magnet. The page snaps back to the hero near the top under the
-   sticky header; everything below scrolls freely. The magnet is a 1px marker at the hero's top (not the section
-   itself): a snap area taller than the screen would also snap to its bottom edge and drag content away. */
+/* The landing's scroll: only the first screen is a magnet. No scroll-padding here: the marker sits at the very top
+   of the page, and offsetting the snapport made Chrome chase an unreachable position and disable snapping after tiny
+   subpixel corrections. The magnet is a 1px marker at the hero's top (not the section itself): a snap area taller
+   than the screen would also snap to its bottom edge and drag content away. */
 html.landing-snap {
   scroll-snap-type: y proximity;
-  scroll-padding-top: calc(var(--safe-top) + 4rem);
-}
-@media (prefers-reduced-motion: no-preference) {
-  html.landing-snap {
-    scroll-behavior: smooth;
-  }
 }
 html.landing-snap .landing-snap-point {
   scroll-snap-align: start;

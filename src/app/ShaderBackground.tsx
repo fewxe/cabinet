@@ -6,7 +6,11 @@ import { hexToRgbNormalized } from "@shared/lib/color";
 import { resolveShaderStops, type ShaderColors } from "@shared/lib/shaderPalette";
 
 const MIN_FRAME_INTERVAL_MS = 1000 / 30;
+// phones: the background is a slow, soft gradient, so fewer pixels and a lower rate are indistinguishable and cost
+// the GPU (and the battery) noticeably less on iOS/Android; the full quality stays on desktop
+const COARSE_MIN_FRAME_INTERVAL_MS = 1000 / 24;
 const BUFFER_SCALE = 0.5;
+const COARSE_BUFFER_SCALE = 0.36;
 // No input for this long and the animation eases to a stop, freeing the GPU
 const IDLE_TIMEOUT_MS = 30_000;
 const EASE_DURATION_MS = 2_000;
@@ -197,13 +201,16 @@ export function ShaderBackground() {
     const context = gl;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    const bufferScale = coarse ? COARSE_BUFFER_SCALE : BUFFER_SCALE;
+    const minFrameInterval = coarse ? COARSE_MIN_FRAME_INTERVAL_MS : MIN_FRAME_INTERVAL_MS;
 
     // Half a CSS pixel per buffer pixel, upscaled by the browser: every fragment
     // costs 4 snoise() calls (~400 ALU ops), and a low-frequency gradient that
     // sits under a backdrop-blur has no detail to lose at quarter density.
     const resize = () => {
-      canvas.width = Math.ceil(window.innerWidth * BUFFER_SCALE);
-      canvas.height = Math.ceil(window.innerHeight * BUFFER_SCALE);
+      canvas.width = Math.ceil(window.innerWidth * bufferScale);
+      canvas.height = Math.ceil(window.innerHeight * bufferScale);
       context.viewport(0, 0, canvas.width, canvas.height);
     };
 
@@ -213,7 +220,7 @@ export function ShaderBackground() {
       uScrollProgress: { value: 0 },
       uStops: { value: new Float32Array(12) },
       uUvScale: { value: 1 },
-      uUvDistortionIterations: { value: 3 },
+      uUvDistortionIterations: { value: coarse ? 2 : 3 },
       uUvDistortionIntensity: { value: 0.15 },
     };
     // the first frame already in the shop's colors; the effects below follow later changes
@@ -322,7 +329,7 @@ export function ShaderBackground() {
       }
       // rAF runs at display refresh (120Hz on ProMotion), but the motion is
       // slow enough that 30fps looks the same
-      if (now - lastDraw < MIN_FRAME_INTERVAL_MS) return;
+      if (now - lastDraw < minFrameInterval) return;
       lastDraw = now;
       const dt = now - lastTick;
       lastTick = now;
