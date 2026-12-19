@@ -414,6 +414,9 @@ export function LandingPage() {
 
   return (
     <div className="relative min-h-[var(--tg-viewport-stable-height,100svh)]">
+      {/* the snap magnet sits at the top of the document, so the page rests at scrollY 0 (under the header), not at
+          the hero's top below it */}
+      <LandingSnapPoint />
       {/* sticky at the root: part of the page on the first screen, condenses into a floating translucent pill on scroll */}
       <header className="sticky top-0 z-50 pt-[var(--safe-top)]">
         <div
@@ -488,7 +491,6 @@ export function LandingPage() {
         {/* the first screen fills the visible viewport under the header: svh, not dvh, so Android Chrome's collapsing
             toolbar doesn't mis-measure the first paint and re-center the block a frame later */}
         <section className="relative flex min-h-[calc(var(--tg-viewport-stable-height,100svh)-var(--safe-top)-4rem)] flex-col justify-center border-b border-white/[0.04] px-4 pt-8 pb-8 sm:px-6 sm:pt-12 sm:pb-12">
-          <LandingSnapPoint />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 opacity-[0.16] [background-image:linear-gradient(to_right,rgb(255_255_255/0.09)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.09)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]"
@@ -503,8 +505,10 @@ export function LandingPage() {
             className="pointer-events-none absolute top-40 right-[-120px] -z-10 size-72 rounded-full bg-primary/10 blur-[90px]"
           />
 
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-            <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+          {/* minmax(0,1fr) columns and min-w-0 items: a nowrap "truncate" subtitle inside the card otherwise sets
+              the column's min-content width and pushes the whole hero a few dozen pixels right on narrow phones */}
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
+            <div className="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left">
               <h1 className="text-4xl leading-[1.06] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                 <span className="block motion-safe:animate-rise" style={{ animationDelay: "80ms" }}>
                   {t("landing.hero.title")}
@@ -549,7 +553,7 @@ export function LandingPage() {
             </div>
 
             {/* the connection card: the idea of a protected stream without a word about how it is tunnelled */}
-            <div className="w-full motion-safe:animate-rise" style={{ animationDelay: "220ms" }}>
+            <div className="w-full min-w-0 motion-safe:animate-rise" style={{ animationDelay: "220ms" }}>
               <div className="relative mx-auto w-full max-w-[440px] lg:ml-auto lg:max-w-none">
                 <div
                   aria-hidden="true"
